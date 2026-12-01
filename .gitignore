@@ -1,0 +1,8 @@
+/tmp
+/work
+/test/data
+/target
+
+result
+*.html
+__pycache__

@@ -1,0 +1,9 @@
+$id: "/schemas/query/pedigree"
+description: |
+  Specification for a pedigree query.
+type: object
+properties:
+  max_generations:
+    description: The maximum amount of generations to generate pedigree for.
+    type: number
+    minimum: 1

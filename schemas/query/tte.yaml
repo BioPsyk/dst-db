@@ -1,0 +1,90 @@
+$id: "/schemas/query/tte"
+description: |
+  Specification for a time-to-event query. Controls which:
+  - Probands to include
+  - Diagnoses to study
+  - Relatives to use
+type: object
+properties:
+  probands:
+    description: Controls what filters to apply to the probands and their diagnoses.
+    type: object
+    properties: &proband_properties
+      born_at:
+        type: object
+        properties:
+          earliest:
+            type: string
+            format: "date"
+          latest:
+            type: string
+            format: "date"
+      sex:
+        type: string
+        enum: ["f", "m"]
+      diagnoses:
+        description: Controls which diagnoses to retrieve for each individual.
+        type: object
+        additionalProperties:
+          type: object
+          properties:
+            sks_code:
+              type: object
+              properties:
+                include:
+                  description: List of SKS codes to include.
+                  type: array
+                  items:
+                    type: string
+                exclude:
+                  description: List of SKS codes to exclude.
+                  type: array
+                  items:
+                    type: string
+            diagnosis_kind:
+              type: object
+              properties:
+                include:
+                  description: List of diagnosis kinds to include.
+                  type: array
+                  items:
+                    type: string
+                exclude:
+                  description: List of diagnosis kinds to exclude.
+                  type: array
+                  items:
+                    type: string
+            onset_age:
+              type: object
+              properties:
+                earliest:
+                  description: Earliest onset age that the diagnosis can have.
+                  type: number
+                  minimum: 1
+                latest:
+                  description: Latest onset age that the diagnosis can have.
+                  type: number
+                  minimum: 1
+          required:
+            - sks_code
+    required:
+      - diagnoses
+  relatives:
+    description: Controls what filters to apply to the relatives and their diagnoses.
+    type: object
+    properties:
+      <<: *proband_properties
+      kind:
+        description: What kind of relatives to use. Parents, half siblings, cousins, etc.
+        type: string
+        enum:
+          - "p"
+          - "fs"
+          - "hs"
+          - "1c"
+    required:
+      - kind
+      - diagnoses
+required:
+  - probands
+  - relatives
