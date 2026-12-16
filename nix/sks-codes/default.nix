@@ -16,7 +16,7 @@ let
   #};
 in stdenv.mkDerivation rec {
   name    = "ibp-sks-codes";
-  version = "1.1.0";
+  version = "1.1.1";
   phases  = "installPhase";
 
   #src = fetchurl {
@@ -30,7 +30,7 @@ in stdenv.mkDerivation rec {
   buildInputs = [ python3 glibc dos2unix ];
 
   installPhase = ''
-    #mkdir -p $out
+    mkdir -p $out
 
     cp $src ./sks.txt
     dos2unix ./sks.txt
@@ -52,6 +52,6 @@ in stdenv.mkDerivation rec {
       | tail -n+2 \
       >> ./codes.csv
 
-    mv ./codes.csv $out
+    mv ./codes.csv $out/codes.csv
   '';
 }

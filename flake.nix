@@ -29,9 +29,9 @@
         buildInputs       = with pkgs; [ duckdb ];
         nativeBuildInputs = with pkgs; [ pkg-config ];
 
-        DSTDB_SKS_CODES    = sks_codes;
-        DUCKDB_LIB_DIR     = "${pkgs.duckdb}/lib";
-        DUCKDB_INCLUDE_DIR = "${pkgs.duckdb}/include";
+        DSTDB_SKS_CODES_PATH = "${sks_codes}/codes.csv";
+        DUCKDB_LIB_DIR       = "${pkgs.duckdb}/lib";
+        DUCKDB_INCLUDE_DIR   = "${pkgs.duckdb}/include";
       };
 
       dst-db = craneLib.buildPackage (
@@ -40,6 +40,21 @@
           cargoArtifacts = craneLib.buildDepsOnly commonArgs;
         }
       );
+
+      dst-db-extra = pkgs.stdenv.mkDerivation {
+        inherit version;
+
+        pname  = "dst-db-extra";
+        phases = "installPhase";
+
+        installPhase = ''
+          mkdir -p $out
+
+          cp ${./VERSION} $out/VERSION -R
+          cp ${./sql} $out/sql -R
+          cp ${./schemas} $out/schemas -R
+        '';
+      };
 
       cargoArtifacts = craneLib.buildDepsOnly commonArgs;
     in
@@ -60,11 +75,16 @@
             pkgs.dockerTools.binSh
             pkgs.coreutils
             pkgs.bashInteractive
+            pkgs.duckdb
             dst-db
           ];
 
           config = {
-            Entrypoint = [ "${dst-db}/bin/dst-db" ];
+            Entrypoint = [ "dst-db" ];
+            Env = [
+              "DSTDB_SKS_CODES_PATH=${sks_codes}/codes.csv"
+              "DSTDB_PROJECT_DIR=${dst-db-extra}"
+            ];
           };
         };
       };
@@ -89,7 +109,7 @@
           export LD_LIBRARY_PATH="${pkgs.lib.makeLibraryPath [ pkgs.stdenv.cc.cc.lib ]}:$LD_LIBRARY_PATH"
         '';
 
-        DSTDB_SKS_CODES_PATH = sks_codes;
+        DSTDB_SKS_CODES_PATH = "${sks_codes}/codes.csv";
       };
     }
   );
